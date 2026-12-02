@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
@@ -41,8 +41,8 @@ import { AuthService } from '../services/auth.service';
         <button type="submit">Register</button>
       </form>
 
-      @if (error) {
-        <p class="error">{{ error }}</p>
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
       }
 
       <p>
@@ -59,7 +59,7 @@ export class Register {
   name = '';
   email = '';
   password = '';
-  error = '';
+  error = signal('');
 
   submit() {
     this.auth.register({
@@ -71,10 +71,11 @@ export class Register {
         this.router.navigate(['/login']);
       },
       error: (err) => {
-        this.error =
+        this.error.set(
           err.error?.message ||
           err.error?.errors?.[0]?.msg ||
-          'Registration failed';
+          'Registration failed'
+        );
       }
     });
   }

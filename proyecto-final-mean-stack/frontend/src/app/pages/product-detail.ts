@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import {
@@ -14,7 +14,7 @@ import { formatPrice } from '../utils/format-price';
   template: `
     <a routerLink="/products" class="back">← Back to catalog</a>
 
-    @if (product) {
+    @if (product(); as product) {
       <section class="detail">
         <div class="detail-stage">
           <div class="detail-media">
@@ -41,8 +41,8 @@ import { formatPrice } from '../utils/format-price';
       </section>
     }
 
-    @if (error) {
-      <p class="error">{{ error }}</p>
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
     }
   `
 })
@@ -52,23 +52,23 @@ export class ProductDetail implements OnInit {
 
   formatPrice = formatPrice;
 
-  product: Product | null = null;
-  error = '';
+  product = signal<Product | null>(null);
+  error = signal('');
 
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id');
 
     if (!id) {
-      this.error = 'Product ID not found';
+      this.error.set('Product ID not found');
       return;
     }
 
     this.api.getOne(id).subscribe({
       next: (data) => {
-        this.product = data;
+        this.product.set(data);
       },
       error: () => {
-        this.error = 'Product not found';
+        this.error.set('Product not found');
       }
     });
   }
