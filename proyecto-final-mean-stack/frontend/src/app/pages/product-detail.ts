@@ -12,16 +12,18 @@ import { formatPrice } from '../utils/format-price';
   standalone: true,
   imports: [RouterLink],
   template: `
-    <a routerLink="/products" class="back">← Back to products</a>
+    <a routerLink="/products" class="back">← Back to catalog</a>
 
     @if (product) {
       <section class="detail">
-        <div class="detail-media">
-          @if (product.imageUrl) {
-            <img [src]="product.imageUrl" [alt]="product.name">
-          } @else {
-            <div class="placeholder">ART</div>
-          }
+        <div class="detail-stage">
+          <div class="detail-media">
+            @if (product.imageUrl) {
+              <img [src]="product.imageUrl" [alt]="product.name">
+            } @else {
+              <div class="placeholder">SQ</div>
+            }
+          </div>
         </div>
 
         <div class="detail-info">
@@ -29,6 +31,12 @@ import { formatPrice } from '../utils/format-price';
           <h1>{{ product.name }}</h1>
           <p class="price">{{ formatPrice(product.price) }}</p>
           <p>{{ product.description }}</p>
+
+          <ul class="specs">
+            <li><span>Frame</span><span>Black or white wood</span></li>
+            <li><span>Sizes</span><span>13×18 cm / 21×30 cm</span></li>
+            <li><span>Delivery</span><span>3 to 5 business days</span></li>
+          </ul>
         </div>
       </section>
     }

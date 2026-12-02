@@ -10,7 +10,7 @@ import { AuthService } from '../services/auth.service';
   template: `
     <section class="form-page">
       <h2>Welcome Back</h2>
-      <p>Login to your Mini Store account</p>
+      <p>Login to your SquaresLab account</p>
 
       <form (ngSubmit)="submit()">
         <input

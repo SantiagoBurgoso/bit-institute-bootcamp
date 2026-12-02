@@ -15,15 +15,15 @@ import { formatPrice } from '../utils/format-price';
   imports: [FormsModule, RouterLink],
   template: `
     <section class="hero">
-      <span class="eyebrow">Curated wall art</span>
-      <h1>Art that makes a room feel like yours.</h1>
-      <p>Browse the collection and open any piece to see its details.</p>
+      <span class="eyebrow">Music art prints</span>
+      <h1>Your music <span>on your wall</span></h1>
+      <p>Framed prints of your favorite albums and artists. Open any piece to see the details.</p>
     </section>
 
     @if (auth.isLoggedIn()) {
       <section class="editor panel">
         <div class="editor-header">
-          <h2>{{ editingId ? 'Edit product' : 'Add a new product' }}</h2>
+          <h2>{{ editingId ? 'Edit print' : 'Add a new print' }}</h2>
           @if (editingId) {
             <span class="count">Editing an existing item</span>
           }
@@ -35,7 +35,7 @@ import { formatPrice } from '../utils/format-price';
             <input
               name="name"
               [(ngModel)]="form.name"
-              placeholder="Abstract Art Print"
+              placeholder="Album or artist name"
               required
             >
           </label>
@@ -45,7 +45,7 @@ import { formatPrice } from '../utils/format-price';
             <input
               name="category"
               [(ngModel)]="form.category"
-              placeholder="Art"
+              placeholder="Album / Artist"
               required
             >
           </label>
@@ -57,7 +57,7 @@ import { formatPrice } from '../utils/format-price';
               [(ngModel)]="form.price"
               type="number"
               min="0"
-              placeholder="45000"
+              placeholder="39000"
               required
             >
           </label>
@@ -76,14 +76,14 @@ import { formatPrice } from '../utils/format-price';
             <textarea
               name="description"
               [(ngModel)]="form.description"
-              placeholder="Tell buyers what makes this piece special"
+              placeholder="Tell fans what makes this print special"
               required
             ></textarea>
           </label>
 
           <div class="actions full">
             <button type="submit">
-              {{ editingId ? 'Update product' : 'Create product' }}
+              {{ editingId ? 'Update print' : 'Create print' }}
             </button>
 
             <button
@@ -107,28 +107,31 @@ import { formatPrice } from '../utils/format-price';
     }
 
     <div class="section-head">
-      <h2>Our products</h2>
-      <span class="count">{{ products.length }} items</span>
+      <div>
+        <span class="num">01</span>
+        <h2>All prints</h2>
+      </div>
+      <span class="count">{{ products.length }} prints</span>
     </div>
 
     <section class="grid">
       @for (p of products; track p._id) {
         <article class="card">
           <a class="card-media" [routerLink]="['/products', p._id]">
+            <span class="chip">{{ p.category }}</span>
             @if (p.imageUrl) {
               <img [src]="p.imageUrl" [alt]="p.name">
             } @else {
-              <div class="placeholder">ART</div>
+              <div class="placeholder">SQ</div>
             }
           </a>
 
           <div class="card-body">
-            <span class="chip">{{ p.category }}</span>
             <h3>{{ p.name }}</h3>
             <p class="price">{{ formatPrice(p.price) }}</p>
 
             <a class="link" [routerLink]="['/products', p._id]">
-              View details
+              View details →
             </a>
 
             @if (auth.isLoggedIn()) {
@@ -153,7 +156,7 @@ import { formatPrice } from '../utils/format-price';
           </div>
         </article>
       } @empty {
-        <p class="empty">No products yet. Sign in to add the first one.</p>
+        <p class="empty">No prints yet. Sign in to add the first one.</p>
       }
     </section>
   `
