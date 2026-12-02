@@ -82,8 +82,8 @@ import { formatPrice } from '../utils/format-price';
           </label>
 
           <div class="actions full">
-            <button type="submit">
-              {{ editingId ? 'Update print' : 'Create print' }}
+            <button type="submit" [disabled]="saving">
+              {{ saving ? 'Saving...' : (editingId ? 'Update print' : 'Create print') }}
             </button>
 
             <button
@@ -95,15 +95,17 @@ import { formatPrice } from '../utils/format-price';
             </button>
           </div>
         </form>
+
+        @if (error) {
+          <p class="error">{{ error }}</p>
+        }
+
+        @if (message) {
+          <p class="success">{{ message }}</p>
+        }
       </section>
-    }
-
-    @if (error) {
+    } @else if (error) {
       <p class="error">{{ error }}</p>
-    }
-
-    @if (message) {
-      <p class="success">{{ message }}</p>
     }
 
     <div class="section-head">
@@ -171,6 +173,7 @@ export class Products implements OnInit {
   error = '';
   message = '';
   editingId: string | null = null;
+  saving = false;
 
   form: Product = this.emptyProduct();
 
@@ -202,6 +205,7 @@ export class Products implements OnInit {
   save() {
     this.error = '';
     this.message = '';
+    this.saving = true;
 
     const request = this.editingId
       ? this.api.update(this.editingId, this.form)
@@ -209,15 +213,19 @@ export class Products implements OnInit {
 
     request.subscribe({
       next: () => {
-        this.message = 'Product saved successfully';
+        this.saving = false;
+        this.message = 'Print saved successfully';
         this.reset();
         this.load();
       },
       error: (err) => {
+        this.saving = false;
         this.error =
           err.error?.message ||
           err.error?.errors?.[0]?.msg ||
-          'Unable to save product';
+          (err.status === 0
+            ? 'Cannot reach the server. Is the backend running?'
+            : 'Unable to save print');
       }
     });
   }
