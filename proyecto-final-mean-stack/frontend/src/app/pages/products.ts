@@ -7,6 +7,7 @@ import {
   ProductsService,
   Product
 } from '../services/products.service';
+import { formatPrice } from '../utils/format-price';
 
 @Component({
   selector: 'app-products',
@@ -14,56 +15,75 @@ import {
   imports: [FormsModule, RouterLink],
   template: `
     <section class="hero">
-      <h1>Discover Mini Store</h1>
-      <p>Explore our product collection.</p>
+      <span class="eyebrow">Curated wall art</span>
+      <h1>Art that makes a room feel like yours.</h1>
+      <p>Browse the collection and open any piece to see its details.</p>
     </section>
 
     @if (auth.isLoggedIn()) {
-      <section class="editor">
-        <h2>
-          {{ editingId ? 'Edit Product' : 'Create Product' }}
-        </h2>
+      <section class="editor panel">
+        <div class="editor-header">
+          <h2>{{ editingId ? 'Edit product' : 'Add a new product' }}</h2>
+          @if (editingId) {
+            <span class="count">Editing an existing item</span>
+          }
+        </div>
 
-        <form (ngSubmit)="save()">
-          <input
-            name="name"
-            [(ngModel)]="form.name"
-            placeholder="Product name"
-            required
-          >
+        <form class="form-grid" (ngSubmit)="save()">
+          <label>
+            Name
+            <input
+              name="name"
+              [(ngModel)]="form.name"
+              placeholder="Abstract Art Print"
+              required
+            >
+          </label>
 
-          <textarea
-            name="description"
-            [(ngModel)]="form.description"
-            placeholder="Description"
-            required
-          ></textarea>
+          <label>
+            Category
+            <input
+              name="category"
+              [(ngModel)]="form.category"
+              placeholder="Art"
+              required
+            >
+          </label>
 
-          <input
-            name="price"
-            [(ngModel)]="form.price"
-            type="number"
-            min="0"
-            placeholder="Price"
-            required
-          >
+          <label>
+            Price (COP)
+            <input
+              name="price"
+              [(ngModel)]="form.price"
+              type="number"
+              min="0"
+              placeholder="45000"
+              required
+            >
+          </label>
 
-          <input
-            name="category"
-            [(ngModel)]="form.category"
-            placeholder="Category"
-            required
-          >
+          <label>
+            Image URL
+            <input
+              name="imageUrl"
+              [(ngModel)]="form.imageUrl"
+              placeholder="https://... (optional)"
+            >
+          </label>
 
-          <input
-            name="imageUrl"
-            [(ngModel)]="form.imageUrl"
-            placeholder="Image URL (optional)"
-          >
+          <label class="full">
+            Description
+            <textarea
+              name="description"
+              [(ngModel)]="form.description"
+              placeholder="Tell buyers what makes this piece special"
+              required
+            ></textarea>
+          </label>
 
-          <div class="actions">
+          <div class="actions full">
             <button type="submit">
-              {{ editingId ? 'Update' : 'Create' }}
+              {{ editingId ? 'Update product' : 'Create product' }}
             </button>
 
             <button
@@ -86,30 +106,36 @@ import {
       <p class="success">{{ message }}</p>
     }
 
-    <h2>Our Products</h2>
+    <div class="section-head">
+      <h2>Our products</h2>
+      <span class="count">{{ products.length }} items</span>
+    </div>
 
     <section class="grid">
       @for (p of products; track p._id) {
         <article class="card">
-          @if (p.imageUrl) {
-            <img [src]="p.imageUrl" [alt]="p.name">
-          } @else {
-            <div class="placeholder">ART</div>
-          }
+          <a class="card-media" [routerLink]="['/products', p._id]">
+            @if (p.imageUrl) {
+              <img [src]="p.imageUrl" [alt]="p.name">
+            } @else {
+              <div class="placeholder">ART</div>
+            }
+          </a>
 
           <div class="card-body">
-            <small>{{ p.category }}</small>
+            <span class="chip">{{ p.category }}</span>
             <h3>{{ p.name }}</h3>
-            <p>{{ p.price }} COP</p>
+            <p class="price">{{ formatPrice(p.price) }}</p>
 
-            <a [routerLink]="['/products', p._id]">
-              View Details
+            <a class="link" [routerLink]="['/products', p._id]">
+              View details
             </a>
 
             @if (auth.isLoggedIn()) {
               <div class="actions">
                 <button
                   type="button"
+                  class="secondary"
                   (click)="edit(p)"
                 >
                   Edit
@@ -127,7 +153,7 @@ import {
           </div>
         </article>
       } @empty {
-        <p>No products available yet.</p>
+        <p class="empty">No products yet. Sign in to add the first one.</p>
       }
     </section>
   `
@@ -135,6 +161,8 @@ import {
 export class Products implements OnInit {
   private api = inject(ProductsService);
   auth = inject(AuthService);
+
+  formatPrice = formatPrice;
 
   products: Product[] = [];
   error = '';
@@ -195,7 +223,7 @@ export class Products implements OnInit {
     this.editingId = product._id || null;
     this.form = { ...product };
 
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   remove(id?: string) {

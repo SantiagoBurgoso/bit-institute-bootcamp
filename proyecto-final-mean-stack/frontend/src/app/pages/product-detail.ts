@@ -5,46 +5,44 @@ import {
   ProductsService,
   Product
 } from '../services/products.service';
+import { formatPrice } from '../utils/format-price';
 
 @Component({
   selector: 'app-product-detail',
   standalone: true,
   imports: [RouterLink],
   template: `
-    <section class="detail">
-      <a routerLink="/products">Back to Products</a>
+    <a routerLink="/products" class="back">← Back to products</a>
 
-      @if (product) {
-        @if (product.imageUrl) {
-          <img
-            [src]="product.imageUrl"
-            [alt]="product.name"
-          >
-        } @else {
-          <div class="placeholder">ART</div>
-        }
+    @if (product) {
+      <section class="detail">
+        <div class="detail-media">
+          @if (product.imageUrl) {
+            <img [src]="product.imageUrl" [alt]="product.name">
+          } @else {
+            <div class="placeholder">ART</div>
+          }
+        </div>
 
-        <h2>{{ product.name }}</h2>
+        <div class="detail-info">
+          <span class="chip">{{ product.category }}</span>
+          <h1>{{ product.name }}</h1>
+          <p class="price">{{ formatPrice(product.price) }}</p>
+          <p>{{ product.description }}</p>
+        </div>
+      </section>
+    }
 
-        <p>
-          <strong>Category:</strong>
-          {{ product.category }}
-        </p>
-
-        <p>{{ product.description }}</p>
-
-        <h3>{{ product.price }} COP</h3>
-      }
-
-      @if (error) {
-        <p class="error">{{ error }}</p>
-      }
-    </section>
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
   `
 })
 export class ProductDetail implements OnInit {
   private route = inject(ActivatedRoute);
   private api = inject(ProductsService);
+
+  formatPrice = formatPrice;
 
   product: Product | null = null;
   error = '';
