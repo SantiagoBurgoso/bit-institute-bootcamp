@@ -133,6 +133,18 @@ Frontend: `http://localhost:4200`
 
 Both servers must be running for the application to function locally.
 
+## Deployment (AWS)
+
+- **Frontend:** built with `ng build` and hosted as a static website in an Amazon S3 bucket.
+- **Backend:** deployed on an Amazon EC2 instance (Debian) from the separate repository [mini-store-backend](https://github.com/SantiagoBurgoso/mini-store-backend), running on Node.js with PM2.
+- **Database:** MongoDB Atlas.
+
+The frontend reads the backend address from a single file, `frontend/src/app/api.config.ts`. Before building for production, set `API_URL` to the EC2 public address:
+
+```ts
+export const API_URL = 'http://<EC2-PUBLIC-IP>:3000/api';
+```
+
 ## Testing
 
 The backend API was tested using Postman, including registration, login, JWT authentication, product CRUD operations, and input validation.
