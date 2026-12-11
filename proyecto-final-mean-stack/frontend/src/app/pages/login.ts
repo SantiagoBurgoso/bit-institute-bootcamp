@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
@@ -10,7 +10,7 @@ import { AuthService } from '../services/auth.service';
   template: `
     <section class="form-page">
       <h2>Welcome Back</h2>
-      <p>Login to your Mini Store account</p>
+      <p>Login to your SquaresLab account</p>
 
       <form (ngSubmit)="submit()">
         <input
@@ -32,8 +32,8 @@ import { AuthService } from '../services/auth.service';
         <button type="submit">Login</button>
       </form>
 
-      @if (error) {
-        <p class="error">{{ error }}</p>
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
       }
 
       <p>
@@ -49,7 +49,7 @@ export class Login {
 
   email = '';
   password = '';
-  error = '';
+  error = signal('');
 
   submit() {
     this.auth.login({
@@ -61,7 +61,7 @@ export class Login {
         this.router.navigate(['/products']);
       },
       error: () => {
-        this.error = 'Invalid credentials';
+        this.error.set('Invalid credentials');
       }
     });
   }

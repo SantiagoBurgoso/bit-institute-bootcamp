@@ -1,22 +1,22 @@
 <header class="navbar">
-  <a routerLink="/products" class="logo">
-    MINI STORE
-  </a>
+  <div class="navbar-inner">
+    <a routerLink="/products" class="logo">Squares<span>Lab</span></a>
 
-  <nav>
-    <a routerLink="/products">Products</a>
+    <nav>
+      <a routerLink="/products" routerLinkActive="active">Catalog</a>
 
-    @if (!auth.isLoggedIn()) {
-      <a routerLink="/register">Register</a>
-      <a routerLink="/login">Login</a>
-    }
+      @if (!auth.isLoggedIn()) {
+        <a routerLink="/register" routerLinkActive="active">Register</a>
+        <a routerLink="/login" routerLinkActive="active">Login</a>
+      }
 
-    @if (auth.isLoggedIn()) {
-      <button type="button" (click)="logout()">
-        Logout
-      </button>
-    }
-  </nav>
+      @if (auth.isLoggedIn()) {
+        <button type="button" class="secondary" (click)="logout()">
+          Logout
+        </button>
+      }
+    </nav>
+  </div>
 </header>
 
 <main>
@@ -24,5 +24,5 @@
 </main>
 
 <footer>
-  <p>Mini Store — MEAN Stack Final Project</p>
+  <p>SquaresLab · Music art prints · MEAN Stack Final Project</p>
 </footer>

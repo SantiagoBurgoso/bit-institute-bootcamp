@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -7,6 +7,7 @@ import {
   ProductsService,
   Product
 } from '../services/products.service';
+import { formatPrice } from '../utils/format-price';
 
 @Component({
   selector: 'app-products',
@@ -14,56 +15,75 @@ import {
   imports: [FormsModule, RouterLink],
   template: `
     <section class="hero">
-      <h1>Discover Mini Store</h1>
-      <p>Explore our product collection.</p>
+      <span class="eyebrow">Music art prints</span>
+      <h1>Your music <span>on your wall</span></h1>
+      <p>Framed prints of your favorite albums and artists. Open any piece to see the details.</p>
     </section>
 
     @if (auth.isLoggedIn()) {
-      <section class="editor">
-        <h2>
-          {{ editingId ? 'Edit Product' : 'Create Product' }}
-        </h2>
+      <section class="editor panel">
+        <div class="editor-header">
+          <h2>{{ editingId() ? 'Edit print' : 'Add a new print' }}</h2>
+          @if (editingId()) {
+            <span class="count">Editing an existing item</span>
+          }
+        </div>
 
-        <form (ngSubmit)="save()">
-          <input
-            name="name"
-            [(ngModel)]="form.name"
-            placeholder="Product name"
-            required
-          >
+        <form class="form-grid" (ngSubmit)="save()">
+          <label>
+            Name
+            <input
+              name="name"
+              [(ngModel)]="form.name"
+              placeholder="Album or artist name"
+              required
+            >
+          </label>
 
-          <textarea
-            name="description"
-            [(ngModel)]="form.description"
-            placeholder="Description"
-            required
-          ></textarea>
+          <label>
+            Category
+            <input
+              name="category"
+              [(ngModel)]="form.category"
+              placeholder="Album / Artist"
+              required
+            >
+          </label>
 
-          <input
-            name="price"
-            [(ngModel)]="form.price"
-            type="number"
-            min="0"
-            placeholder="Price"
-            required
-          >
+          <label>
+            Price (COP)
+            <input
+              name="price"
+              [(ngModel)]="form.price"
+              type="number"
+              min="0"
+              placeholder="39000"
+              required
+            >
+          </label>
 
-          <input
-            name="category"
-            [(ngModel)]="form.category"
-            placeholder="Category"
-            required
-          >
+          <label>
+            Image URL
+            <input
+              name="imageUrl"
+              [(ngModel)]="form.imageUrl"
+              placeholder="https://... (optional)"
+            >
+          </label>
 
-          <input
-            name="imageUrl"
-            [(ngModel)]="form.imageUrl"
-            placeholder="Image URL (optional)"
-          >
+          <label class="full">
+            Description
+            <textarea
+              name="description"
+              [(ngModel)]="form.description"
+              placeholder="Tell fans what makes this print special"
+              required
+            ></textarea>
+          </label>
 
-          <div class="actions">
-            <button type="submit">
-              {{ editingId ? 'Update' : 'Create' }}
+          <div class="actions full">
+            <button type="submit" [disabled]="saving()">
+              {{ saving() ? 'Saving...' : (editingId() ? 'Update print' : 'Create print') }}
             </button>
 
             <button
@@ -75,41 +95,52 @@ import {
             </button>
           </div>
         </form>
+
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+
+        @if (message()) {
+          <p class="success">{{ message() }}</p>
+        }
       </section>
+    } @else if (error()) {
+      <p class="error">{{ error() }}</p>
     }
 
-    @if (error) {
-      <p class="error">{{ error }}</p>
-    }
-
-    @if (message) {
-      <p class="success">{{ message }}</p>
-    }
-
-    <h2>Our Products</h2>
+    <div class="section-head">
+      <div>
+        <span class="num">01</span>
+        <h2>All prints</h2>
+      </div>
+      <span class="count">{{ products().length }} prints</span>
+    </div>
 
     <section class="grid">
-      @for (p of products; track p._id) {
+      @for (p of products(); track p._id) {
         <article class="card">
-          @if (p.imageUrl) {
-            <img [src]="p.imageUrl" [alt]="p.name">
-          } @else {
-            <div class="placeholder">ART</div>
-          }
+          <a class="card-media" [routerLink]="['/products', p._id]">
+            <span class="chip">{{ p.category }}</span>
+            @if (p.imageUrl) {
+              <img [src]="p.imageUrl" [alt]="p.name">
+            } @else {
+              <div class="placeholder">SQ</div>
+            }
+          </a>
 
           <div class="card-body">
-            <small>{{ p.category }}</small>
             <h3>{{ p.name }}</h3>
-            <p>{{ p.price }} COP</p>
+            <p class="price">{{ formatPrice(p.price) }}</p>
 
-            <a [routerLink]="['/products', p._id]">
-              View Details
+            <a class="link" [routerLink]="['/products', p._id]">
+              View details →
             </a>
 
             @if (auth.isLoggedIn()) {
               <div class="actions">
                 <button
                   type="button"
+                  class="secondary"
                   (click)="edit(p)"
                 >
                   Edit
@@ -127,7 +158,7 @@ import {
           </div>
         </article>
       } @empty {
-        <p>No products available yet.</p>
+        <p class="empty">No prints yet. Sign in to add the first one.</p>
       }
     </section>
   `
@@ -136,10 +167,14 @@ export class Products implements OnInit {
   private api = inject(ProductsService);
   auth = inject(AuthService);
 
-  products: Product[] = [];
-  error = '';
-  message = '';
-  editingId: string | null = null;
+  formatPrice = formatPrice;
+
+  // Signals: the view refreshes automatically whenever they change
+  products = signal<Product[]>([]);
+  error = signal('');
+  message = signal('');
+  editingId = signal<string | null>(null);
+  saving = signal(false);
 
   form: Product = this.emptyProduct();
 
@@ -160,42 +195,50 @@ export class Products implements OnInit {
   load() {
     this.api.getAll().subscribe({
       next: (data) => {
-        this.products = data;
+        this.products.set(data);
       },
       error: () => {
-        this.error = 'Unable to load products';
+        this.error.set('Unable to load products');
       }
     });
   }
 
   save() {
-    this.error = '';
-    this.message = '';
+    this.error.set('');
+    this.message.set('');
+    this.saving.set(true);
 
-    const request = this.editingId
-      ? this.api.update(this.editingId, this.form)
+    const id = this.editingId();
+
+    const request = id
+      ? this.api.update(id, this.form)
       : this.api.create(this.form);
 
     request.subscribe({
       next: () => {
-        this.message = 'Product saved successfully';
+        this.saving.set(false);
+        this.message.set('Print saved successfully');
         this.reset();
         this.load();
       },
       error: (err) => {
-        this.error =
+        this.saving.set(false);
+        this.error.set(
           err.error?.message ||
           err.error?.errors?.[0]?.msg ||
-          'Unable to save product';
+          (err.status === 0
+            ? 'Cannot reach the server. Is the backend running?'
+            : 'Unable to save print')
+        );
       }
     });
   }
 
   edit(product: Product) {
-    this.editingId = product._id || null;
+    this.editingId.set(product._id || null);
     this.form = { ...product };
 
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   remove(id?: string) {
@@ -205,17 +248,17 @@ export class Products implements OnInit {
 
     this.api.delete(id).subscribe({
       next: () => {
-        this.message = 'Product deleted successfully';
+        this.message.set('Print deleted successfully');
         this.load();
       },
       error: () => {
-        this.error = 'Unable to delete product';
+        this.error.set('Unable to delete print');
       }
     });
   }
 
   reset() {
-    this.editingId = null;
+    this.editingId.set(null);
     this.form = this.emptyProduct();
   }
 }

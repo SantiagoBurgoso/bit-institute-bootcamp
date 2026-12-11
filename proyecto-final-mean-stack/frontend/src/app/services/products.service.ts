@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
+import { API_URL } from '../api.config';
+
 export interface Product {
   _id?: string;
   name: string;
@@ -16,7 +18,7 @@ export interface Product {
 export class ProductsService {
   private http = inject(HttpClient);
 
-  private url = 'http://localhost:3000/api/products';
+  private url = `${API_URL}/products`;
 
   private options() {
     const token = localStorage.getItem('token') || '';
